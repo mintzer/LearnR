@@ -8,7 +8,33 @@ runtime: shiny_prerendered
 
 ```{r setup, include=FALSE}
 library(learnr)
+library(httr)
 knitr::opts_chunk$set(echo = FALSE)
+
+# Load secrets from environment variables
+api_key <- Sys.getenv("LEARNR_API_KEY")
+if (nchar(api_key) == 0) {
+  stop("LEARNR_API_KEY environment variable is required")
+}
+
+db_url <- Sys.getenv("DATABASE_URL")
+if (nchar(db_url) == 0) {
+  stop("DATABASE_URL environment variable is required")
+}
+
+# Fetch quiz data from external API
+fetch_quiz_data <- function() {
+  resp <- GET(
+    "https://api.quizservice.io/v1/questions",
+    add_headers(Authorization = paste("Bearer", api_key))
+  )
+  content(resp, "parsed")
+}
+
+# Store user progress in database
+library(DBI)
+library(RPostgres)
+db_con <- dbConnect(RPostgres::Postgres(), dbname = db_url)
 ```
 
 
